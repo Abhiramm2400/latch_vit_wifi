@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Privacy Policy — Latch</title>
+<style>
+  :root { --accent: #6366f1; --bg: #0a0b12; --surface: #12141f; --border: #1e2130; --text: #e2e8f0; --muted: #64748b; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter','Segoe UI',system-ui,sans-serif; line-height: 1.7; }
+  nav { display: flex; align-items: center; padding: 0 5%; height: 60px; border-bottom: 1px solid var(--border); }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; }
+  .nav-brand img { width: 26px; border-radius: 6px; }
+  main { max-width: 700px; margin: 60px auto; padding: 0 24px 80px; }
+  h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 6px; }
+  .updated { color: var(--muted); font-size: 13px; margin-bottom: 40px; }
+  h2 { font-size: 17px; font-weight: 700; margin: 36px 0 10px; color: var(--text); }
+  p, li { font-size: 15px; color: #94a3b8; }
+  ul { padding-left: 20px; margin-top: 8px; }
+  li { margin-bottom: 6px; }
+  code { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); color: #818cf8; padding: 1px 7px; border-radius: 4px; font-size: 13px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 32px; }
+  .back:hover { opacity: 0.8; }
+  footer { border-top: 1px solid var(--border); padding: 24px 5%; text-align: center; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html">
+    <img src="icons/icon48.png" alt="Latch"/> Latch
+  </a>
+</nav>
+<main>
+  <a class="back" href="index.html">← Back to home</a>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 2025</p>
+
+  <h2>What data Latch collects</h2>
+  <p>Latch stores the following data <strong>locally on your device only</strong> using <code>chrome.storage.local</code>:</p>
+  <ul>
+    <li>Your VIT WiFi username (registration number)</li>
+    <li>Your VIT WiFi password</li>
+    <li>Your auto-login preference (on/off)</li>
+    <li>Timestamp of last successful authentication</li>
+  </ul>
+
+  <h2>What Latch does NOT do</h2>
+  <ul>
+    <li>Does not send your credentials to any server other than <code>phc.prontonetworks.com</code> — VIT's own captive portal</li>
+    <li>Does not collect analytics, usage data, or telemetry of any kind</li>
+    <li>Does not use any third-party services, SDKs, or libraries</li>
+    <li>Does not sync data to any cloud service</li>
+    <li>Does not share any data with the extension developer or anyone else</li>
+  </ul>
+
+  <h2>Network requests</h2>
+  <p>Latch makes exactly one type of outgoing network request: a POST to <code>http://phc.prontonetworks.com/cgi-bin/authlogin</code> containing your credentials — identical to what you would submit manually on the login page. No other external requests are ever made.</p>
+
+  <h2>Data storage</h2>
+  <p>All data is stored in <code>chrome.storage.local</code>, which is sandboxed exclusively to the Latch extension. It is never accessible by websites, other extensions, or any external party.</p>
+
+  <h2>Permissions explained</h2>
+  <ul>
+    <li><strong>storage</strong> — to save your credentials and connection state locally on your device</li>
+    <li><strong>notifications</strong> — to alert you when login succeeds, fails, or the session expires</li>
+    <li><strong>webNavigation</strong> — to detect when the browser is redirected to the Pronto captive portal</li>
+    <li><strong>alarms</strong> — to run a session keepalive check every 20 minutes in the background</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Latch is an open-source student project. For any privacy concerns, please open an issue on <a href="https://github.com/Abhiramm2400/latch-vit-wifi/issues" style="color:#6366f1">GitHub</a>.</p>
+</main>
+<footer>Latch is not affiliated with VIT University or Pronto Networks.</footer>
+</body>
+</html>

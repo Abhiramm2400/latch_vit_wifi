@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Latch — VIT WiFi Auto Login</title>
+  <meta name="description" content="Browser extension that auto-authenticates to VIT Vellore campus WiFi. No phone needed."/>
+  <meta property="og:title" content="Latch — VIT WiFi Auto Login"/>
+  <meta property="og:description" content="Auto-login to VIT campus WiFi from your browser. No phone needed."/>
+  <meta property="og:image" content="https://abhiramm2400.github.io/latch-vit-wifi/icons/icon128.png"/>
+  <link rel="icon" href="icons/icon48.png"/>
+  <style>
+    :root {
+      --bg:      #0a0b12;
+      --surface: #12141f;
+      --border:  #1e2130;
+      --accent:  #6366f1;
+      --accent2: #818cf8;
+      --green:   #22c55e;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --card:    #161825;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 60px;
+      background: rgba(10,11,18,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 17px; color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-brand img { width: 28px; height: 28px; border-radius: 6px; }
+
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); font-size: 14px; text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 5% 60px;
+      position: relative;
+    }
+
+    /* Glow orbs */
+    .hero::before, .hero::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
+      top: 10%; left: 50%; transform: translateX(-50%);
+    }
+    .hero::after {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(34,197,94,0.10) 0%, transparent 70%);
+      bottom: 20%; right: 20%;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: var(--accent2);
+      font-size: 12px; font-weight: 600;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-dot {
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(36px, 7vw, 68px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.08;
+      margin-bottom: 22px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      margin-bottom: 60px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-size: 15px; font-weight: 600;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer; border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 30px rgba(99,102,241,0.35);
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 0 40px rgba(99,102,241,0.5); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--muted); transform: translateY(-2px); }
+
+    /* Browser compat pills */
+    .compat {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px; color: var(--muted);
+    }
+
+    /* ── Steps section ── */
+    .section {
+      padding: 80px 5%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 16px; color: var(--muted); max-width: 480px;
+      margin-bottom: 52px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      position: relative;
+      transition: border-color .2s, transform .2s;
+    }
+    .step:hover { border-color: rgba(99,102,241,0.4); transform: translateY(-3px); }
+
+    .step-num {
+      width: 36px; height: 36px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: var(--accent2);
+      margin-bottom: 18px;
+    }
+
+    .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .step p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    .step code {
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.2);
+      color: var(--accent2);
+      padding: 1px 7px; border-radius: 4px;
+      font-size: 12px;
+    }
+
+    /* ── Features ── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .feature {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      transition: border-color .2s, transform .2s;
+    }
+    .feature:hover { border-color: rgba(99,102,241,0.35); transform: translateY(-3px); }
+
+    .feature-icon {
+      font-size: 28px; margin-bottom: 14px; display: block;
+    }
+
+    .feature h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .feature p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 5%;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      text-align: center;
+      padding: 80px 5%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cta h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .cta p { color: var(--muted); margin-bottom: 36px; font-size: 16px; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--muted);
+    }
+
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      footer { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-brand" href="#">
+    <img src="icons/icon48.png" alt="Latch"/>
+    Latch
+  </a>
+  <div class="nav-links">
+    <a href="#install">Install</a>
+    <a href="#features">Features</a>
+    <a href="privacy_policy.html">Privacy</a>
+    <a href="https://github.com/Abhiramm2400/latch-vit-wifi" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="badge">
+    <span class="badge-dot"></span>
+    VIT Vellore · Campus WiFi
+  </div>
+
+  <h1>Stop logging into<br/>WiFi manually.</h1>
+
+  <p class="subtitle">
+    Latch is a browser extension that automatically authenticates you to VIT's campus WiFi the moment you connect. No phone. No app switching. Just internet.
+  </p>
+
+  <div class="hero-buttons">
+    <a class="btn btn-primary" href="https://github.com/Abhiramm2400/latch-vit-wifi/releases/latest/download/latch-vit-wifi.zip" id="downloadBtn">
+      ⬇️ Download Free
+    </a>
+    <a class="btn btn-ghost" href="https://github.com/Abhiramm2400/latch-vit-wifi" target="_blank">
+      ⭐ Star on GitHub
+    </a>
+  </div>
+
+  <div class="compat">
+    <span class="pill">✓ Chrome</span>
+    <span class="pill">✓ Brave</span>
+    <span class="pill">✓ Edge</span>
+    <span class="pill">✓ Any Chromium browser</span>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- Install Steps -->
+<section class="section" id="install">
+  <div class="section-tag">Installation</div>
+  <h2 class="section-title">Up and running in 30 seconds</h2>
+  <p class="section-sub">No command line. No developer tools knowledge needed. Just download and point.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Download the ZIP</h3>
+      <p>Click the Download button above. Save <code>latch-vit-wifi.zip</code> anywhere on your PC.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Unzip it</h3>
+      <p>Right-click the ZIP file → <strong>Extract All</strong>. You'll get a folder called <code>latch-vit-wifi</code>.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Open extensions</h3>
+      <p>In Brave, go to <code>brave://extensions</code>. In Chrome, go to <code>chrome://extensions</code>.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Enable Developer Mode</h3>
+      <p>Flip the <strong>Developer mode</strong> toggle in the top-right corner of the extensions page.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <h3>Load unpacked</h3>
+      <p>Click <strong>Load unpacked</strong> → navigate into the unzipped folder → select it.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <h3>Enter credentials</h3>
+      <p>Click the 🔒 Latch icon in your toolbar → enter your reg number + WiFi password → <strong>Save</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="section-tag">Features</div>
+  <h2 class="section-title">Everything the phone app does,<br/>right in your browser.</h2>
+  <p class="section-sub">Built specifically for VIT Vellore's Pronto Networks captive portal.</p>
+
+  <div class="features">
+    <div class="feature">
+      <span class="feature-icon">⚡</span>
+      <h3>Instant Auto-Login</h3>
+      <p>The moment your browser hits the VIT captive portal, Latch fires your credentials and gets you through — before you even notice.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔄</span>
+      <h3>Session Keepalive</h3>
+      <p>Latch checks your session every 20 minutes. If it dropped, it silently re-authenticates so you never lose connectivity mid-task.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🟢</span>
+      <h3>Live Status Badge</h3>
+      <p>Glance at the toolbar icon — green ON means you're in, red OFF means you're not. Always know your WiFi auth status at a glance.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔔</span>
+      <h3>Desktop Notifications</h3>
+      <p>Get a notification when Latch connects you, when a session expires, or if login fails so you can act immediately.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔐</span>
+      <h3>Stored Locally Only</h3>
+      <p>Your credentials never leave your device except to VIT's own portal. No cloud, no analytics, no third-party servers.</p>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🖱️</span>
+      <h3>One-Click Manual Connect</h3>
+      <p>On campus but the auto-login didn't fire? Hit Connect in the popup and you're in within seconds.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Ready to never type your password again?</h2>
+  <p>Free, open-source, and takes 30 seconds to install.</p>
+  <a class="btn btn-primary" href="https://github.com/Abhiramm2400/latch-vit-wifi/releases/latest/download/latch-vit-wifi.zip">
+    ⬇️ Download Latch
+  </a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span>© 2025 Abhiramm2400 · MIT License · Not affiliated with VIT or Pronto Networks</span>
+  <span>
+    <a href="privacy_policy.html">Privacy Policy</a> ·
+    <a href="https://github.com/Abhiramm2400/latch-vit-wifi/issues" target="_blank">Report a Bug</a> ·
+    <a href="https://github.com/Abhiramm2400/latch-vit-wifi" target="_blank">GitHub</a>
+  </span>
+</footer>
+
+</body>
+</html>
